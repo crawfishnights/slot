@@ -190,7 +190,7 @@ footer li { overflow-wrap: anywhere; }
     <h1>Pet Snake <span>Showdown</span></h1>
     <p class="lede">Popular pet snakes, side by side. Size, lifespan and humidity come from the care sheets listed at the bottom. Danger, activity, shyness and handling effort are opinion scores, not measured data.</p>
     <div class="safety">
-      <span class="pill"><b>None</b> of these snakes are venomous</span>
+      <span class="pill"><b>None</b> are dangerously venomous</span>
       <span class="pill"><b>Any</b> snake can bite</span>
       <span class="pill">Nicknames are <b>for fun</b></span>
     </div>
@@ -248,7 +248,7 @@ footer li { overflow-wrap: anywhere; }
         <h2>How to read this</h2>
         <ul>
           <li>Danger, activity, shyness and handling effort are opinion scores from 1 to 5. They are not measured data.</li>
-          <li>None of these species are venomous. Any snake can still bite, and large constrictors need extra care when handled.</li>
+          <li>None of these species are dangerously venomous. Garter snakes have mildly toxic saliva that is considered harmless to people. The rest are non-venomous. Any snake can still bite, and large constrictors need extra care when handled.</li>
           <li>Nicknames are for fun. Some origin, temperament and feeding notes are unverified general knowledge.</li>
           <li>Orange notes on a card mark places where sources disagree or where a figure is a guess.</li>
           <li>Size chart uses adult length. Lifespan bars show the figure the care sheet gives, and a "+" means at least that long.</li>
@@ -407,6 +407,37 @@ const SNAKES = [
       ["Swell Reptiles", "https://www.reptiles.swelluk.com/black-rat-snake-pantherophis-obsoletus"],
       ["That Pet Place", "https://www.thatpetplace.com/articles/black-rat-snake-article"]
     ]
+  },
+  {
+    name: "Garter Snake",
+    nickname: "The Speedster",
+    color: "#b8e04a",
+    care: "Beginner",
+    origin: "Much of North America",
+    personality: "Active and alert, may be jumpy at first",
+    quirk: "Musks when scared. Saliva is mildly toxic but harmless to people",
+    length: { min: 1.5, max: 3, ext: 4.5, label: "1.5 to 3 ft, record 4.5" },
+    lifespan: { value: 10, ext: 15, label: "About 10 yrs, some 15" },
+    humidity: { min: 30, max: 60, label: "30 to 60%" },
+    heat: "Warm end about 85°F, cool end 70 to 75°F",
+    enclosure: "Adults 40+ gallons, 55 for a pair",
+    scores: { danger: 1, activity: 5, shyness: 3, effort: 3 },
+    flags: [
+      { kind: "Mildly venomous", text: "Garter snakes have a Duvernoy's gland that adds mildly toxic saliva to a bite. It is not considered a threat to people, though a few bites caused swelling. Clean any bite to avoid infection." },
+      { kind: "Feeding note", text: "Worms, rodents and some fish. Goldfish and rosy reds contain thiaminase and should not be a staple." },
+      { kind: "Partly verified", text: "Figures come from search summaries of the sheets below. The full pages could not be opened to confirm them." },
+      { kind: "Sources disagree", text: "Basking advice runs from about 85 to 95°F. Lifespan is given as up to 10+, up to 12, or 8 to 15 years. Typical length is 18 to 26 in for common garters, but some species and females run longer." },
+      { kind: "Guess", text: "Nickname, care level and temperament. No source here confirmed how jumpy garters are as pets or rated them for beginners." }
+    ],
+    sources: [
+      ["PetMD", "https://www.petmd.com/reptile/garter-snake-care-sheet"],
+      ["Petco", "https://www.petco.com/pet-education/caresheets/garter-and-water-snakes"],
+      ["ReptiFiles", "https://reptifiles.com/garter-snake-care-sheet"],
+      ["Reptiles Magazine", "https://reptilesmagazine.com/garter-snake-care-sheet/"],
+      ["RSPCA", "https://www.rspca.org.uk/adviceandwelfare/pets/other/gartersnake"],
+      ["Animal Diversity Web", "https://animaldiversity.org/accounts/thamnophis_sirtalis"],
+      ["Vanderbilt Poison Control", "https://vumc.org/poison-control/node/583"]
+    ]
   }
 ];
 
@@ -535,7 +566,7 @@ function renderStats() {
   const beginner = SNAKES.filter(s => s.care === "Beginner").length;
   const items = [
     [String(SNAKES.length), "snakes in the showdown", false],
-    ["0", "venomous. Any can still bite", true],
+    ["0", "dangerously venomous. Any can bite", true],
     [oldest.lifespan.value + " yrs", `longest lifespan (${oldest.name})`, false],
     [(longest.length.ext || longest.length.max) + " ft", `biggest reported (${longest.name})`, false]
   ];
