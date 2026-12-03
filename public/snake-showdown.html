@@ -21,6 +21,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   background: var(--bg);
   color: var(--fg);
@@ -70,7 +71,22 @@ input[type="search"]::placeholder { color: #7f9187; }
 .row { display: grid; grid-template-columns: 96px minmax(0, 1fr) 92px; gap: 10px; align-items: center; font-size: 13px; }
 .row .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--fg); }
 .row .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12.5px; }
-.track { position: relative; height: 14px; border-radius: 4px; background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 1px), var(--line) calc(20% - 1px) 20%), #15231d; }
+/* --g is the gridline spacing, set per chart from its own ticks so lines sit under the tick labels. */
+.track { position: relative; height: 12px; border-radius: 4px; cursor: default; background: repeating-linear-gradient(90deg, transparent 0 calc(var(--g, 20%) - 1px), var(--line) calc(var(--g, 20%) - 1px) var(--g, 20%)), #15231d; }
+.track:hover .bar, .track:focus-visible .bar { filter: brightness(1.18); }
+.row { padding-block: 3px; }
+.tip { position: fixed; z-index: 20; pointer-events: none; background: #0b120f; border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; font-size: 12.5px; box-shadow: 0 8px 24px rgba(0,0,0,.45); display: grid; gap: 2px; max-width: 240px; }
+.tip strong { font-size: 15px; font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
+.tip .who { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.tip .who i { width: 14px; height: 3px; border-radius: 2px; }
+.tip .note { color: var(--warn); font-size: 11.5px; }
+.view-btn { font: inherit; font-size: 13px; color: var(--fg); background: var(--card-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.view-btn:hover { border-color: var(--tag); }
+.table-wrap { overflow-x: auto; }
+.table-wrap table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.table-wrap th, .table-wrap td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.table-wrap th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+.table-wrap td .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
 .bar { position: absolute; top: 0; bottom: 0; border-radius: 4px; transition: left .4s ease, width .4s ease; }
 .bar.ext { opacity: .35; background-image: repeating-linear-gradient(45deg, rgba(0,0,0,.35) 0 3px, transparent 3px 6px) !important; }
 .axis { display: grid; grid-template-columns: 96px minmax(0, 1fr) 92px; gap: 10px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -92,7 +108,7 @@ input[type="search"]::placeholder { color: #7f9187; }
 .card.off { opacity: .55; }
 @keyframes pop { from { transform: scale(.88) translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
 .card-top { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
-.card h3 { font-size: 1.35rem; color: var(--c); }
+.card h3 { font-size: 1.35rem; color: var(--fg); }
 .nick { display: inline-block; margin-top: 6px; font-family: var(--font-head); font-weight: 700; font-size: 12.5px; background: var(--tag); color: var(--tag-ink); padding: 3px 9px; border-radius: 6px; transform: rotate(-1.5deg); }
 .inc { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; white-space: nowrap; }
 .inc input { width: 17px; height: 17px; accent-color: var(--c); cursor: pointer; }
@@ -171,8 +187,10 @@ footer li { overflow-wrap: anywhere; }
     <div class="panel-head">
       <h2 id="charts-title">Head to head</h2>
       <p id="chart-note"></p>
+      <button type="button" class="view-btn" id="view-btn" aria-pressed="false">Show as table</button>
     </div>
     <div class="charts" id="charts"></div>
+    <div class="table-wrap" id="table" hidden></div>
     <div class="legend">
       <span><i></i>Typical range or value from care sheets</span>
       <span><i class="x"></i>Upper figure some sources give</span>
@@ -383,19 +401,90 @@ function renderCharts(list) {
       const extBar = ext ? `<div class="bar ext" style="left:${pct(b)}%;width:${(pct(ext) - pct(b)).toFixed(2)}%;background:${s.color}"></div>` : "";
       return `<div class="row">
         <span class="nm" title="${esc(s.name)}">${esc(s.name)}</span>
-        <div class="track" role="img" aria-label="${esc(s.name)} ${esc(c.title)}: ${esc(c.label(s))}">
+        <div class="track" tabindex="0" data-snake="${SNAKES.indexOf(s)}" data-chart="${c.key}" role="img" aria-label="${esc(s.name)} ${esc(c.title)}: ${esc(c.label(s))}">
           <div class="bar" style="left:${pct(a)}%;width:${Math.max(pct(b) - pct(a), 1.5).toFixed(2)}%;background:${s.color}"></div>${extBar}
         </div>
         <span class="val">${esc(c.label(s))}</span>
       </div>`;
     }).join("") : `<div class="empty">No snakes selected. Tick a card below.</div>`;
-    return `<div class="chart">
+    return `<div class="chart" style="--g:${(100 / (c.ticks.length - 1)).toFixed(4)}%">
       <h3>${c.title} <small>0 to ${c.max} ${c.unit}</small>${c.opinion ? '<span class="op">Opinion</span>' : ""}</h3>
       ${rows}
       <div class="axis"><span></span><div class="ticks">${c.ticks.map(t => `<span>${t}</span>`).join("")}</div><span></span></div>
     </div>`;
   }).join("");
+  renderTable(shown);
 }
+
+/* Table twin of the charts: every charted value readable without hovering. */
+function renderTable(shown) {
+  const wrap = $("table");
+  wrap.replaceChildren();
+  if (!shown.length) return;
+  const table = document.createElement("table");
+  const head = table.createTHead().insertRow();
+  ["Snake", ...CHARTS.map(c => c.title + (c.opinion ? " (opinion)" : ""))].forEach(t => {
+    const th = document.createElement("th"); th.scope = "col"; th.textContent = t; head.appendChild(th);
+  });
+  const body = table.createTBody();
+  shown.forEach(s => {
+    const tr = body.insertRow();
+    const name = tr.insertCell();
+    const sw = document.createElement("span"); sw.className = "sw"; sw.style.background = s.color;
+    name.append(sw, document.createTextNode(s.name));
+    CHARTS.forEach(c => { tr.insertCell().textContent = c.label(s); });
+  });
+  wrap.appendChild(table);
+}
+
+/* One shared tooltip for every bar. Value leads, snake name follows. */
+const tip = document.createElement("div");
+tip.className = "tip"; tip.hidden = true; tip.setAttribute("aria-hidden", "true");
+document.body.appendChild(tip);
+function showTip(track, x, y) {
+  const s = SNAKES[+track.dataset.snake];
+  const c = CHARTS.find(ch => ch.key === track.dataset.chart);
+  if (!s || !c) return;
+  const strong = document.createElement("strong"); strong.textContent = c.label(s);
+  const who = document.createElement("span"); who.className = "who";
+  const key = document.createElement("i"); key.style.background = s.color;
+  who.append(key, document.createTextNode(`${s.name} · ${c.title}${c.opinion ? " (opinion)" : ""}`));
+  tip.replaceChildren(strong, who);
+  const ext = c.get(s)[2];
+  if (ext) {
+    const note = document.createElement("span"); note.className = "note";
+    note.textContent = `Some sources give up to ${ext}. See card notes.`;
+    tip.appendChild(note);
+  }
+  tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  const left = Math.min(Math.max(8, x - r.width / 2), window.innerWidth - r.width - 8);
+  const top = y - r.height - 12 < 8 ? y + 18 : y - r.height - 12;
+  tip.style.left = left + "px"; tip.style.top = top + "px";
+}
+const charts = $("charts");
+charts.addEventListener("pointermove", e => {
+  const t = e.target.closest(".track");
+  t ? showTip(t, e.clientX, e.clientY) : (tip.hidden = true);
+});
+charts.addEventListener("pointerleave", () => { tip.hidden = true; });
+charts.addEventListener("focusin", e => {
+  const t = e.target.closest(".track");
+  if (!t) return;
+  const r = t.getBoundingClientRect();
+  showTip(t, r.left + r.width / 2, r.top);
+});
+charts.addEventListener("focusout", () => { tip.hidden = true; });
+window.addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
+
+$("view-btn").addEventListener("click", () => {
+  tip.hidden = true;
+  const asTable = $("table").hidden;
+  $("table").hidden = !asTable;
+  $("charts").hidden = asTable;
+  $("view-btn").textContent = asTable ? "Show as charts" : "Show as table";
+  $("view-btn").setAttribute("aria-pressed", String(asTable));
+});
 
 function card(s, i) {
   const id = "inc-" + slug(s.name);
