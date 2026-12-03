@@ -188,7 +188,7 @@ footer li { overflow-wrap: anywhere; }
   <header>
     <div class="eyebrow">Field guide · Pet snakes</div>
     <h1>Pet Snake <span>Showdown</span></h1>
-    <p class="lede">Five popular pet snakes, side by side. Size, lifespan and humidity come from the care sheets listed at the bottom. Danger, activity, shyness and handling effort are opinion scores, not measured data.</p>
+    <p class="lede">Popular pet snakes, side by side. Size, lifespan and humidity come from the care sheets listed at the bottom. Danger, activity, shyness and handling effort are opinion scores, not measured data.</p>
     <div class="safety">
       <span class="pill"><b>None</b> of these snakes are venomous</span>
       <span class="pill"><b>Any</b> snake can bite</span>
@@ -248,7 +248,7 @@ footer li { overflow-wrap: anywhere; }
         <h2>How to read this</h2>
         <ul>
           <li>Danger, activity, shyness and handling effort are opinion scores from 1 to 5. They are not measured data.</li>
-          <li>None of these five species are venomous. Any snake can still bite, and large constrictors need extra care when handled.</li>
+          <li>None of these species are venomous. Any snake can still bite, and large constrictors need extra care when handled.</li>
           <li>Nicknames are for fun. Some origin, temperament and feeding notes are unverified general knowledge.</li>
           <li>Orange notes on a card mark places where sources disagree or where a figure is a guess.</li>
           <li>Size chart uses adult length. Lifespan bars show the figure the care sheet gives, and a "+" means at least that long.</li>
@@ -378,6 +378,35 @@ const SNAKES = [
     sources: [
       ["PetMD", "https://www.petmd.com/reptile/milk-snake-care-sheet"]
     ]
+  },
+  {
+    name: "Rat Snake",
+    nickname: "The Climber",
+    color: "#ff8fc8",
+    care: "Intermediate",
+    origin: "Eastern and central North America",
+    personality: "Can be nippy when young, usually calms with patient handling",
+    quirk: "Vibrates its tail when startled",
+    length: { min: 4, max: 6, ext: 8, label: "4 to 6 ft, some 8" },
+    lifespan: { value: 15, ext: 20, label: "10 to 15 yrs, some 20+" },
+    humidity: { min: 40, max: 60, ext: 70, label: "40 to 60%" },
+    heat: "Basking about 86 to 89°F, cool end about 71 to 77°F",
+    enclosure: "Not verified. Sources agree it needs a long enclosure",
+    scores: { danger: 2, activity: 4, shyness: 2, effort: 3 },
+    flags: [
+      { kind: "Partly verified", text: "Figures come from search summaries of the sheets below. The full pages could not be opened to confirm them." },
+      { kind: "Sources disagree", text: "Care level. One guide calls rat snakes good for advanced beginners. Texas rat snakes are said to be more defensive than black rat snakes." },
+      { kind: "Sources disagree", text: "Lifespan is given as 10 to 15 years, up to 15, or 20+. Humidity ranges from 30 to 70% depending on the guide. Basking advice runs from 80 to 89°F." },
+      { kind: "Guess", text: "Nickname and origin. Rat snakes are known climbers and native to eastern and central North America, but no source here confirmed either." }
+    ],
+    sources: [
+      ["PetMD colubrid sheet", "https://www.petmd.com/reptile/colubrid-care-sheet"],
+      ["Dial A Vet", "https://www.dialavet.com/blog/a-vet-approved-guide-to-caring-for-black-rat-snakes-as-pets"],
+      ["Reptile Supply (Texas)", "https://reptilesupply.com/blogs/snake-care-sheets/how-to-care-for-your-texas-rat-snake"],
+      ["Reptco (Texas, PDF)", "https://reptco.co.uk/images/files/Texas%20Rat%20Snake%20Care%20Sheet.pdf"],
+      ["Swell Reptiles", "https://www.reptiles.swelluk.com/black-rat-snake-pantherophis-obsoletus"],
+      ["That Pet Place", "https://www.thatpetplace.com/articles/black-rat-snake-article"]
+    ]
   }
 ];
 
@@ -388,7 +417,7 @@ const CHARTS = [
   { key: "length", title: "Adult length", unit: "feet", max: 12, ticks: [0,3,6,9,12],
     get: s => [s.length.min, s.length.max, s.length.ext], label: s => s.length.ext ? `${s.length.min}–${s.length.max} ft (${s.length.ext})` : `${s.length.min}–${s.length.max} ft` },
   { key: "life", title: "Lifespan", unit: "years", max: 40, ticks: [0,10,20,30,40],
-    get: s => [0, s.lifespan.value], label: s => s.lifespan.value + (s.lifespan.plus ? "+" : "") + " yrs" },
+    get: s => [0, s.lifespan.value, s.lifespan.ext], label: s => s.lifespan.value + (s.lifespan.plus ? "+" : "") + " yrs" + (s.lifespan.ext ? ` (${s.lifespan.ext}+)` : "") },
   { key: "hum", title: "Humidity", unit: "percent", max: 100, ticks: [0,25,50,75,100],
     get: s => [s.humidity.min, s.humidity.max, s.humidity.ext], label: s => s.humidity.ext ? `${s.humidity.min}–${s.humidity.max}% (${s.humidity.ext})` : `${s.humidity.min}–${s.humidity.max}%` }
 ];
