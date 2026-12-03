@@ -1,0 +1,465 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pet Snake Showdown</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: field-guide header, control strip, comparison charts, then a responsive grid of snake cards. Single dark look by design. */
+:root {
+  --bg: #101a16;
+  --card: #1b2b24;
+  --card-2: #22362d;
+  --line: #2f473c;
+  --fg: #f4f1ea;
+  --muted: #a9b8af;
+  --tag: #ffd84d;
+  --tag-ink: #1a1606;
+  --warn: #ffb35c;
+  --font-head: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; margin: 0; line-height: 1.15; }
+a { color: var(--tag); }
+:focus-visible { outline: 2px solid var(--tag); outline-offset: 2px; }
+
+/* Header */
+header { display: grid; gap: 10px; }
+.eyebrow { font-family: var(--font-head); text-transform: uppercase; letter-spacing: .14em; font-size: 12px; color: var(--tag); font-weight: 600; }
+h1 { font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 700; letter-spacing: -.02em; }
+h1 span { color: var(--tag); }
+.lede { color: var(--muted); max-width: 68ch; margin: 0; }
+.safety { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { font-size: 12.5px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--fg); background: var(--card); }
+.pill b { color: var(--tag); font-weight: 600; }
+
+/* Controls */
+.controls { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: end; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+input[type="search"], select {
+  width: 100%; font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px 12px;
+}
+input[type="search"]::placeholder { color: #7f9187; }
+.count { font-size: 13px; color: var(--muted); }
+
+/* Charts */
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 18px; }
+.panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: baseline; }
+.panel-head h2 { font-size: 1.4rem; }
+.panel-head p { margin: 0; font-size: 13px; color: var(--muted); }
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 28px; }
+.chart { display: grid; gap: 8px; min-width: 0; }
+.chart h3 { font-size: 1rem; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.chart h3 small { font-family: var(--font-body); font-weight: 500; font-size: 11.5px; color: var(--muted); }
+.op { font-family: var(--font-body); font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--tag-ink); background: var(--tag); padding: 1px 6px; border-radius: 4px; }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr) 92px; gap: 10px; align-items: center; font-size: 13px; }
+.row .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--fg); }
+.row .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12.5px; }
+.track { position: relative; height: 14px; border-radius: 4px; background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 1px), var(--line) calc(20% - 1px) 20%), #15231d; }
+.bar { position: absolute; top: 0; bottom: 0; border-radius: 4px; transition: left .4s ease, width .4s ease; }
+.bar.ext { opacity: .35; background-image: repeating-linear-gradient(45deg, rgba(0,0,0,.35) 0 3px, transparent 3px 6px) !important; }
+.axis { display: grid; grid-template-columns: 96px minmax(0, 1fr) 92px; gap: 10px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.axis .ticks { display: flex; justify-content: space-between; }
+.empty { color: var(--muted); font-size: 13px; padding: 10px 0; }
+.legend { font-size: 12px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 22px; height: 9px; border-radius: 3px; vertical-align: middle; margin-right: 5px; background: var(--muted); }
+.legend i.x { opacity: .35; background-image: repeating-linear-gradient(45deg, rgba(0,0,0,.35) 0 3px, transparent 3px 6px); }
+
+/* Cards */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+.card {
+  --c: #888;
+  position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 18px; display: grid; gap: 14px; align-content: start; overflow: hidden;
+  animation: pop .5s cubic-bezier(.2, 1.4, .4, 1) backwards; animation-delay: calc(var(--i, 0) * 70ms);
+}
+.card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: var(--c); }
+.card.off { opacity: .55; }
+@keyframes pop { from { transform: scale(.88) translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+.card-top { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+.card h3 { font-size: 1.35rem; color: var(--c); }
+.nick { display: inline-block; margin-top: 6px; font-family: var(--font-head); font-weight: 700; font-size: 12.5px; background: var(--tag); color: var(--tag-ink); padding: 3px 9px; border-radius: 6px; transform: rotate(-1.5deg); }
+.inc { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.inc input { width: 17px; height: 17px; accent-color: var(--c); cursor: pointer; }
+.care { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--c); color: var(--fg); width: fit-content; }
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; margin: 0; font-size: 13.5px; }
+.facts dt { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; padding-top: 2px; }
+.facts dd { margin: 0; min-width: 0; }
+.meters { display: grid; gap: 7px; background: var(--card-2); border-radius: 12px; padding: 12px; }
+.meters-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); }
+.meter { display: grid; grid-template-columns: 112px minmax(0, 1fr) 24px; gap: 10px; align-items: center; font-size: 13px; }
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.steps span { height: 10px; border-radius: 3px; background: #33493f; }
+.steps span.on { background: var(--c); }
+.meter .n { font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; font-size: 12px; }
+.flags { display: grid; gap: 6px; }
+.flag { font-size: 12.5px; color: var(--fg); border-left: 3px solid var(--warn); padding: 4px 0 4px 9px; background: rgba(255, 179, 92, .07); border-radius: 0 6px 6px 0; }
+.flag b { color: var(--warn); font-weight: 600; }
+.srcs { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.none { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px 0; }
+
+/* Footer */
+footer { display: grid; gap: 14px; font-size: 13px; color: var(--muted); }
+footer h2 { font-size: 1.1rem; color: var(--fg); }
+footer ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+footer li { overflow-wrap: anywhere; }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+
+@media (max-width: 760px) {
+  .controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .controls .field:first-child { grid-column: 1 / -1; }
+  .charts { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) {
+  .row, .axis { grid-template-columns: 78px minmax(0, 1fr) 80px; gap: 8px; }
+  .meter { grid-template-columns: 96px minmax(0, 1fr) 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card { animation: none; }
+  .bar { transition: none; }
+}
+</style>
+</head><body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Field guide · Pet snakes</div>
+    <h1>Pet Snake <span>Showdown</span></h1>
+    <p class="lede">Five popular pet snakes, side by side. Size, lifespan and humidity come from the care sheets listed at the bottom. Danger, activity, shyness and handling effort are opinion scores, not measured data.</p>
+    <div class="safety">
+      <span class="pill"><b>None</b> of these snakes are venomous</span>
+      <span class="pill"><b>Any</b> snake can bite</span>
+      <span class="pill">Nicknames are <b>for fun</b></span>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="Search, filter and sort">
+    <div class="field">
+      <label for="q">Search</label>
+      <input id="q" type="search" placeholder="Name, nickname, origin, personality or quirk" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="care">Care level</label>
+      <select id="care"></select>
+    </div>
+    <div class="field">
+      <label for="sort">Sort by</label>
+      <select id="sort">
+        <option value="danger">Lowest danger</option>
+        <option value="size">Smallest size</option>
+        <option value="life">Longest lifespan</option>
+      </select>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="charts-title">
+    <div class="panel-head">
+      <h2 id="charts-title">Head to head</h2>
+      <p id="chart-note"></p>
+    </div>
+    <div class="charts" id="charts"></div>
+    <div class="legend">
+      <span><i></i>Typical range or value from care sheets</span>
+      <span><i class="x"></i>Upper figure some sources give</span>
+    </div>
+  </section>
+
+  <section aria-label="Snake cards">
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <footer>
+    <div class="notes">
+      <div>
+        <h2>How to read this</h2>
+        <ul>
+          <li>Danger, activity, shyness and handling effort are opinion scores from 1 to 5. They are not measured data.</li>
+          <li>None of these five species are venomous. Any snake can still bite, and large constrictors need extra care when handled.</li>
+          <li>Nicknames are for fun. Some origin, temperament and feeding notes are unverified general knowledge.</li>
+          <li>Orange notes on a card mark places where sources disagree or where a figure is a guess.</li>
+          <li>Size chart uses adult length. Lifespan bars show the figure the care sheet gives, and a "+" means at least that long.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Sources</h2>
+        <ul id="sources"></ul>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* ============================================================
+   SNAKE DATA
+   Add a snake by adding one object to this list.
+   - length / humidity: min and max of the typical range. Optional "ext" is a
+     higher figure some sources give (drawn faded on the chart).
+   - lifespan: value in years plus the label shown on screen.
+   - scores: 1 to 5 opinion scores, not measured data.
+   - flags: source disagreements or guesses to show on the card.
+   - New snakes should be checked against web sources first.
+   ============================================================ */
+const SNAKES = [
+  {
+    name: "Ball Python",
+    nickname: "The Introvert",
+    color: "#4da3e8",
+    care: "Beginner",
+    origin: "West and Central Africa",
+    personality: "Docile, often shy",
+    quirk: "May skip meals",
+    length: { min: 4, max: 5, label: "4 to 5 ft" },
+    lifespan: { value: 30, label: "Up to 30 yrs" },
+    humidity: { min: 50, max: 70, label: "50 to 70%" },
+    heat: "Warm side 88 to 92°F, cool side about 78°F",
+    enclosure: "40+ gallons",
+    scores: { danger: 1, activity: 2, shyness: 5, effort: 2 },
+    flags: [
+      { kind: "Sources disagree", text: "Enclosure size. Some guides say 40+ gallons, others recommend 120 gallons." }
+    ],
+    sources: [
+      ["PetMD", "https://www.petmd.com/reptile/species/ball-python"],
+      ["Chewy care sheet (PDF)", "https://pet-health-content-media.chewy.com/wp-content/uploads/2025/09/23174819/BallPython_Sheet.FINAL_.pdf"]
+    ]
+  },
+  {
+    name: "Corn Snake",
+    nickname: "The Explorer",
+    color: "#f28c28",
+    care: "Beginner",
+    origin: "North America",
+    personality: "Docile, curious",
+    quirk: "Escape artist",
+    length: { min: 4, max: 6, label: "4 to 6 ft" },
+    lifespan: { value: 20, label: "20+ yrs", plus: true },
+    humidity: { min: 40, max: 60, label: "40 to 60%" },
+    heat: "Basking surface 90 to 95°F, cool side 75 to 80°F",
+    enclosure: "30 to 40+ gallons",
+    scores: { danger: 1, activity: 4, shyness: 2, effort: 2 },
+    flags: [],
+    sources: [
+      ["PetMD", "https://www.petmd.com/reptile/species/corn-snake"],
+      ["Corn snake care sheet (PDF)", "https://cdn.shopify.com/s/files/1/1654/9443/files/Corn_Snake_Care_Sheet.pdf"]
+    ]
+  },
+  {
+    name: "Boa",
+    nickname: "The Heavyweight",
+    color: "#46c07f",
+    care: "Intermediate",
+    origin: "Central and South America",
+    personality: "Usually calm, nocturnal",
+    quirk: "Hisses if threatened",
+    length: { min: 5, max: 8, ext: 12, label: "5 to 8 ft, some 12" },
+    lifespan: { value: 30, label: "Up to 30 yrs" },
+    humidity: { min: 40, max: 60, ext: 75, label: "40 to 60%" },
+    heat: "Warm end 90 to 95°F, cool end 75 to 80°F",
+    enclosure: "At least 4 x 2 ft",
+    scores: { danger: 3, activity: 3, shyness: 2, effort: 5 },
+    flags: [
+      { kind: "Sources disagree", text: "Length. Most reach 5 to 8 ft and some reach 12 ft, but other guides say up to 6 ft." },
+      { kind: "Sources disagree", text: "Humidity. 40 to 60% is typical, some guides say up to 75%." }
+    ],
+    sources: [
+      ["PetMD", "https://www.petmd.com/reptile/boa-constrictor-care-sheet"],
+      ["BGSU Herpetarium", "https://www.bgsu.edu/arts-and-sciences/biological-sciences/facilities-and-resources/bgsu-herpetarium/animals/reptiles/boa-constrictor"],
+      ["WWF responsible pet guide", "https://www.worldwildlife.org/our-work/wildlife/wildlife-crime/responsible-pet-guide/assessed-exotic-species/red-tailed-boa/"]
+    ]
+  },
+  {
+    name: "Kingsnake",
+    nickname: "The Boss",
+    color: "#c58cf2",
+    care: "Intermediate",
+    origin: "North and Central America",
+    personality: "Bold, alert",
+    quirk: "Eats other snakes, house alone",
+    length: { min: 2, max: 6, label: "2 to 6 ft" },
+    lifespan: { value: 15, label: "15+ yrs", plus: true },
+    humidity: { min: 40, max: 60, label: "40 to 60%" },
+    heat: "Warm about 85°F, night about 75°F",
+    enclosure: "20 gallon long or larger",
+    scores: { danger: 2, activity: 4, shyness: 1, effort: 3 },
+    flags: [],
+    sources: [
+      ["Petco", "https://www.petco.com/pet-education/caresheets/king-snake"],
+      ["Pet Supplies Plus", "https://petsuppliesplus.com/resources/species/king-snake"]
+    ]
+  },
+  {
+    name: "Milk Snake",
+    nickname: "The Little Cousin",
+    color: "#ff6b6b",
+    care: "Intermediate",
+    origin: "The Americas",
+    personality: "Mostly tolerant of gentle handling",
+    quirk: "May mistake hands for food while shedding",
+    length: { min: 2, max: 4, label: "2 to 4 ft" },
+    lifespan: { value: 15, label: "15+ yrs", plus: true },
+    humidity: { min: 40, max: 60, label: "40 to 60%" },
+    heat: "Warm end about 85°F, cool end 70 to 75°F",
+    enclosure: "Adults 20 to 40 gallons, house alone",
+    scores: { danger: 1, activity: 3, shyness: 4, effort: 2 },
+    flags: [],
+    sources: [
+      ["PetMD", "https://www.petmd.com/reptile/milk-snake-care-sheet"]
+    ]
+  }
+];
+
+/* Chart definitions: max is the axis end, get returns [start, end, ext?]. */
+const CHARTS = [
+  { key: "danger", title: "Danger", unit: "score", max: 5, ticks: [0,1,2,3,4,5], opinion: true,
+    get: s => [0, s.scores.danger], label: s => s.scores.danger + " / 5" },
+  { key: "length", title: "Adult length", unit: "feet", max: 12, ticks: [0,3,6,9,12],
+    get: s => [s.length.min, s.length.max, s.length.ext], label: s => s.length.ext ? `${s.length.min}–${s.length.max} ft (${s.length.ext})` : `${s.length.min}–${s.length.max} ft` },
+  { key: "life", title: "Lifespan", unit: "years", max: 40, ticks: [0,10,20,30,40],
+    get: s => [0, s.lifespan.value], label: s => s.lifespan.value + (s.lifespan.plus ? "+" : "") + " yrs" },
+  { key: "hum", title: "Humidity", unit: "percent", max: 100, ticks: [0,25,50,75,100],
+    get: s => [s.humidity.min, s.humidity.max, s.humidity.ext], label: s => s.humidity.ext ? `${s.humidity.min}–${s.humidity.max}% (${s.humidity.ext})` : `${s.humidity.min}–${s.humidity.max}%` }
+];
+
+const METERS = [
+  ["danger", "Danger"], ["activity", "Activity"], ["shyness", "Shyness"], ["effort", "Handling effort"]
+];
+
+const CARE_ORDER = ["Beginner", "Intermediate", "Advanced", "Expert"];
+const included = new Set(SNAKES.map(s => s.name));
+const $ = id => document.getElementById(id);
+const esc = str => String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const slug = str => str.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+/* Care filter options come from the data, so new levels appear automatically. */
+const levels = [...new Set(SNAKES.map(s => s.care))].sort((a, b) => CARE_ORDER.indexOf(a) - CARE_ORDER.indexOf(b));
+$("care").innerHTML = `<option value="all">All levels</option>` + levels.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
+
+/* Restore last controls, a per-viewer convenience only. */
+try {
+  const saved = JSON.parse(localStorage.getItem("snake-showdown") || "{}");
+  if (saved.sort) $("sort").value = saved.sort;
+  if (saved.care && levels.includes(saved.care)) $("care").value = saved.care;
+} catch (e) {}
+
+function visibleSnakes() {
+  const q = $("q").value.trim().toLowerCase();
+  const care = $("care").value;
+  const sort = $("sort").value;
+  const list = SNAKES.filter(s => {
+    if (care !== "all" && s.care !== care) return false;
+    if (!q) return true;
+    return [s.name, s.nickname, s.origin, s.personality, s.quirk].join(" ").toLowerCase().includes(q);
+  });
+  const by = {
+    danger: (a, b) => a.scores.danger - b.scores.danger || a.length.max - b.length.max,
+    size: (a, b) => a.length.max - b.length.max || a.length.min - b.length.min,
+    life: (a, b) => b.lifespan.value - a.lifespan.value || a.scores.danger - b.scores.danger
+  }[sort];
+  return list.sort((a, b) => by(a, b) || a.name.localeCompare(b.name));
+}
+
+function renderCharts(list) {
+  const shown = list.filter(s => included.has(s.name));
+  const hidden = list.length - shown.length;
+  $("chart-note").textContent = `${shown.length} snake${shown.length === 1 ? "" : "s"} charted` + (hidden ? `, ${hidden} unticked` : "") + ". Untick a card to remove it.";
+  $("charts").innerHTML = CHARTS.map(c => {
+    const rows = shown.length ? shown.map(s => {
+      const [a, b, ext] = c.get(s);
+      const pct = v => (Math.min(v, c.max) / c.max * 100).toFixed(2);
+      const extBar = ext ? `<div class="bar ext" style="left:${pct(b)}%;width:${(pct(ext) - pct(b)).toFixed(2)}%;background:${s.color}"></div>` : "";
+      return `<div class="row">
+        <span class="nm" title="${esc(s.name)}">${esc(s.name)}</span>
+        <div class="track" role="img" aria-label="${esc(s.name)} ${esc(c.title)}: ${esc(c.label(s))}">
+          <div class="bar" style="left:${pct(a)}%;width:${Math.max(pct(b) - pct(a), 1.5).toFixed(2)}%;background:${s.color}"></div>${extBar}
+        </div>
+        <span class="val">${esc(c.label(s))}</span>
+      </div>`;
+    }).join("") : `<div class="empty">No snakes selected. Tick a card below.</div>`;
+    return `<div class="chart">
+      <h3>${c.title} <small>0 to ${c.max} ${c.unit}</small>${c.opinion ? '<span class="op">Opinion</span>' : ""}</h3>
+      ${rows}
+      <div class="axis"><span></span><div class="ticks">${c.ticks.map(t => `<span>${t}</span>`).join("")}</div><span></span></div>
+    </div>`;
+  }).join("");
+}
+
+function card(s, i) {
+  const id = "inc-" + slug(s.name);
+  const meters = METERS.map(([k, label]) => {
+    const v = s.scores[k];
+    return `<div class="meter"><span>${label}</span>
+      <div class="steps" role="img" aria-label="${label} ${v} of 5">${[1,2,3,4,5].map(n => `<span class="${n <= v ? "on" : ""}"></span>`).join("")}</div>
+      <span class="n">${v}</span></div>`;
+  }).join("");
+  const flags = s.flags.length ? `<div class="flags">${s.flags.map(f => `<div class="flag"><b>${esc(f.kind)}.</b> ${esc(f.text)}</div>`).join("")}</div>` : "";
+  return `<article class="card${included.has(s.name) ? "" : " off"}" style="--c:${s.color};--i:${i}">
+    <div class="card-top">
+      <div>
+        <h3>${esc(s.name)}</h3>
+        <span class="nick">${esc(s.nickname)}</span>
+      </div>
+      <label class="inc" for="${id}"><input type="checkbox" id="${id}" data-name="${esc(s.name)}" ${included.has(s.name) ? "checked" : ""}> In charts</label>
+    </div>
+    <span class="care">${esc(s.care)} care</span>
+    <dl class="facts">
+      <dt>Origin</dt><dd>${esc(s.origin)}</dd>
+      <dt>Vibe</dt><dd>${esc(s.personality)}</dd>
+      <dt>Quirk</dt><dd>${esc(s.quirk)}</dd>
+      <dt>Length</dt><dd>${esc(s.length.label)}</dd>
+      <dt>Lifespan</dt><dd>${esc(s.lifespan.label)}</dd>
+      <dt>Humidity</dt><dd>${esc(s.humidity.label)}${s.humidity.ext ? ` (some say up to ${s.humidity.ext}%)` : ""}</dd>
+      <dt>Heat</dt><dd>${esc(s.heat)}</dd>
+      <dt>Tank</dt><dd>${esc(s.enclosure)}</dd>
+    </dl>
+    <div class="meters">
+      <div class="meters-head"><span>Showdown scores</span><span class="op">Opinion</span></div>
+      ${meters}
+    </div>
+    ${flags}
+    <div class="srcs">Sources: ${s.sources.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div>
+  </article>`;
+}
+
+let firstRender = true;
+function render() {
+  const list = visibleSnakes();
+  const grid = $("grid");
+  grid.innerHTML = list.length ? list.map(card).join("") : `<div class="none">No snakes match. Try a different search or care level.</div>`;
+  if (!firstRender) grid.querySelectorAll(".card").forEach(c => c.style.setProperty("--i", 0));
+  firstRender = false;
+  renderCharts(list);
+}
+
+$("grid").addEventListener("change", e => {
+  const box = e.target.closest("input[type=checkbox]");
+  if (!box) return;
+  box.checked ? included.add(box.dataset.name) : included.delete(box.dataset.name);
+  box.closest(".card").classList.toggle("off", !box.checked);
+  renderCharts(visibleSnakes());
+});
+
+["q", "care", "sort"].forEach(id => $(id).addEventListener(id === "q" ? "input" : "change", () => {
+  try { localStorage.setItem("snake-showdown", JSON.stringify({ sort: $("sort").value, care: $("care").value })); } catch (e) {}
+  render();
+}));
+
+/* Sources list built from the data, so new snakes add their links automatically. */
+$("sources").innerHTML = SNAKES.flatMap(s => s.sources.map(([t, u]) => `<li>${esc(s.name)}: <a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`)).join("");
+
+render();
+</script>
+</body></html>
